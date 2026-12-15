@@ -1,0 +1,67 @@
+/* ============================================================
+   하윤이의 비밀 일기 — 손글씨 10종
+   모두 이 폰에 내려받아 쓰는 글꼴이라 인터넷이 없어도 똑같이 보여요.
+   쓰는 글꼴만 그때그때 불러오므로 처음 열 때 무겁지 않아요.
+   ============================================================ */
+
+@font-face {
+  font-family: 'Kyobo2019';
+  src: url('fonts/KyoboHandwriting2019.woff') format('woff');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'OwnglyphRyuttung';
+  src: url('fonts/ryuttung.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'OwnglyphMeetme';
+  src: url('fonts/meetme.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'LeeSeoyun';
+  src: url('fonts/seoyun.woff') format('woff');
+  font-weight: 400;
+  font-display: swap;
+}
+/* 오뮤 다예쁨체 — 라이선스상 파일을 함께 배포하지 않고, 눈누(공식 배포처) CDN에서 불러와요 */
+@font-face {
+  font-family: 'OmuPretty';
+  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2304-01@1.0/omyu_pretty.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'DunggeunMiso';
+  src: url('fonts/dunggeun.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Gaegu';
+  src: url('fonts/gaegu.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'NanumPenDiary';
+  src: url('fonts/nanumpen.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'HiMelodyDiary';
+  src: url('fonts/himelody.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'GamjaFlower';
+  src: url('fonts/gamja.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
