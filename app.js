@@ -506,7 +506,8 @@
     if (!cur) return;
     cur.title = $('#titleInput').value;
     cur.text = $('#diaryText').value;
-    const has = cur.title.trim() || cur.text.trim() || (cur.items && cur.items.length);
+    /* 감정만 골라도 그날 기록으로 남겨요 (글·제목·스티커 없이도 저장) */
+    const has = cur.title.trim() || cur.text.trim() || (cur.items && cur.items.length) || (cur.mood || '');
     /* 공책 모아보기에서 스티커·사진 위치를 그대로 그리려고 속지 크기를 함께 저장 */
     const paperEl = $('#paper');
     if (paperEl && paperEl.clientWidth) {
@@ -814,9 +815,10 @@
       b.onclick = () => {
         cur.mood = m.id;
         paintMoodChip();
+        /* 700ms 타이머를 기다리지 않고 바로 저장 — 감정만 골라도 달력·노트에 즉시 남아요 */
+        saveCurrent(false);
         closeSheet();
         toast('오늘은 ' + m.name + ' ' + (m.word || ''));
-        scheduleSave();
       };
       grid.appendChild(b);
     });
@@ -887,13 +889,16 @@
     }
     paper.appendChild(head);
 
-    const title = (e.title || '').trim() || '제목 없는 일기';
-    const tEl = document.createElement('div');
-    tEl.className = 'bk-title';
-    tEl.textContent = title;
-    paper.appendChild(tEl);
-
     const body = (e.text || '').trim();
+    const itemsAll = Array.isArray(e.items) ? e.items : [];
+    /* 마음만 남긴 날은 '제목 없는 일기' 대신 감정만 보여 줘요 */
+    const title = (e.title || '').trim() || (body || itemsAll.length || !mood ? '제목 없는 일기' : '');
+    if (title) {
+      const tEl = document.createElement('div');
+      tEl.className = 'bk-title';
+      tEl.textContent = title;
+      paper.appendChild(tEl);
+    }
     if (body) {
       const xEl = document.createElement('div');
       xEl.className = 'bk-text';
@@ -902,7 +907,7 @@
     }
 
     /* 속지 위에 붙인 스티커 · 사진 */
-    const items = Array.isArray(e.items) ? e.items : [];
+    const items = itemsAll;
     if (items.length) {
       const scale = W / (e.pw || 390);
       const layer = document.createElement('div');
@@ -1053,7 +1058,7 @@
       bodyBox.className = 'nr-body';
       const textBox = document.createElement('span');
       textBox.className = 'nr-text';
-      const title = (e.title || '').trim() || (e.text || '').trim().split('\n')[0] || '제목 없는 일기';
+      const title = (e.title || '').trim() || (e.text || '').trim().split('\n')[0] || (mood ? '마음만 남긴 날' : '제목 없는 일기');
       const snip = (e.text || '').trim().replace(/\n/g, ' ').slice(0, 90);
       const tEl = document.createElement('span');
       tEl.className = 'nr-title';
