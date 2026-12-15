@@ -35,29 +35,28 @@ ul{margin:0;padding:0;list-style:none}
 .view-home{background:var(--sage-50)}
 
 /* ─────────── 잠금 화면 ─────────── */
-.lock{background:linear-gradient(170deg,#f7f9ee 0%,#eef3e0 45%,#e6eed5 100%);align-items:center;justify-content:center}
-.lock-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-.lock-bg::before,.lock-bg::after{content:'';position:absolute;border-radius:50%;filter:blur(2px);opacity:.5}
-.lock-bg::before{width:280px;height:280px;background:radial-gradient(circle at 30% 30%,#fbe3dc,transparent 70%);top:-80px;right:-70px}
-.lock-bg::after{width:320px;height:320px;background:radial-gradient(circle at 60% 60%,#dceac4,transparent 70%);bottom:-120px;left:-90px}
-.lock-inner{position:relative;width:100%;max-width:340px;padding:24px 26px calc(18px + var(--safe-b));display:flex;flex-direction:column;align-items:center}
-.lock-emoji{width:104px;height:104px;margin-bottom:2px}
-.lock-emoji svg{width:100%;height:100%}
-.lock-title{font-family:var(--hand);font-size:30px;line-height:1.18;text-align:center;color:var(--sage-700);letter-spacing:-.5px}
-.lock-sub{margin-top:10px;font-size:13px;color:var(--ink-2);text-align:center;min-height:18px}
-.dots{display:flex;gap:14px;margin:22px 0 26px}
-.dots i{width:13px;height:13px;border-radius:50%;border:1.6px solid var(--sage-300);background:transparent;transition:.16s}
-.dots i.on{background:var(--cherry);border-color:var(--cherry);transform:scale(1.06)}
+.lock{background:#F3F0E7;align-items:center;justify-content:center;color:#33302A}
+.lock-inner{position:relative;width:100%;max-width:340px;padding:24px 32px calc(22px + var(--safe-b));display:flex;flex-direction:column;align-items:center}
+.lock-icon{width:36px;height:36px;color:#4b463c}
+.lock-icon svg{width:100%;height:100%}
+.lock-sub{margin-top:7px;font-size:13.5px;color:#4b463c;text-align:center;min-height:17px;letter-spacing:-.1px}
+.dots{display:flex;gap:13px;margin:18px 0 34px}
+.dots i{width:9px;height:9px;border-radius:50%;border:1.3px solid #8f8a7c;background:transparent;transition:.16s}
+.dots i.on{background:#33302A;border-color:#33302A;transform:scale(1.05)}
 .dots.shake{animation:shake .34s}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
-.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 18px;width:100%;max-width:236px}
 .keypad button{
-  height:58px;border-radius:20px;font-size:23px;font-weight:600;color:var(--ink);
-  background:#fffdf8;box-shadow:var(--shadow-s);transition:transform .1s,background .15s;
+  width:58px;height:58px;justify-self:center;border-radius:50%;font-family:var(--ui);font-size:22px;font-weight:400;color:#33302A;
+  background:transparent;border:1.3px solid #6d685c;display:grid;place-items:center;
+  transition:transform .1s,background .15s;
 }
-.keypad button:active{transform:scale(.95);background:var(--sage-50)}
-.keypad .key-ghost{background:transparent;box-shadow:none;color:var(--ink-3);font-size:19px}
-.lock-note{margin-top:20px;font-size:11.5px;color:var(--ink-3)}
+.keypad button:active{transform:scale(.94);background:rgba(0,0,0,.045)}
+.keypad .key-ghost{border-color:transparent;color:#6d685c;font-size:19px}
+.keypad .key-ghost:active{background:rgba(0,0,0,.03)}
+.keypad .key-ghost svg{width:23px;height:23px}
+.keypad .key-spacer{pointer-events:none}
+.lock-note{margin-top:30px;font-size:10.5px;color:#a7a294}
 
 /* ─────────── 거실(홈) ─────────── */
 .home-head{position:absolute;top:calc(12px + var(--safe-t));left:16px;z-index:3;padding:10px 16px 11px;
@@ -160,21 +159,20 @@ ul{margin:0;padding:0;list-style:none}
 .notes-sub{display:flex;align-items:center;justify-content:space-between;margin:16px 4px 8px}
 .notes-sub>span:first-child{font-family:var(--hand);font-size:15px;color:var(--sage-700)}
 .notes-count{font-size:11px;color:var(--ink-3);font-weight:600}
-.note-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
-.note-card{
-  position:relative;border-radius:16px;padding:11px 11px 13px;min-height:132px;text-align:left;
-  box-shadow:var(--shadow-s);overflow:hidden;display:flex;flex-direction:column;gap:4px;
-  border:1px solid rgba(0,0,0,.03);
-}
-.note-card>*{position:relative;z-index:1}
-.note-card .nc-top{display:flex;align-items:center;justify-content:space-between;gap:4px}
-.note-card .nc-date{font-size:10px;font-weight:700;color:var(--ink-2);opacity:.9}
-.note-card .nc-title{font-family:var(--diary-font);font-size:14px;line-height:1.45;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.note-card .nc-mood{width:26px;height:26px;flex:0 0 auto}
-.note-card .nc-mood svg{width:100%;height:100%}
-.note-card .nc-snip{font-size:10.5px;color:var(--ink-2);opacity:.75;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.5;margin-top:auto}
-.note-card .nc-sticker{position:absolute;right:9px;bottom:8px;width:26px;height:26px;opacity:.95}
-.note-card .nc-sticker svg{width:100%;height:100%}
+.note-grid{display:flex;flex-direction:column;gap:7px}
+.note-row{display:grid;grid-template-columns:54px minmax(0,1fr);gap:7px;align-items:stretch;text-align:left;width:100%;min-width:0}
+.note-row:active .nr-body{background:var(--cream-2)}
+.nr-date{border:1px solid #d9d2c3;background:#fffdf8;border-radius:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 2px}
+.nr-day{font-size:7.5px;letter-spacing:.3px;color:var(--ink-2);font-weight:700;border:1px solid #ded7c8;border-radius:2px;padding:0 3px;line-height:1.35}
+.nr-num{font-family:var(--ui);font-size:20px;font-weight:600;color:var(--ink);line-height:1.1}
+.nr-date.sun .nr-num{color:#d97a6c}
+.nr-date.sat .nr-num{color:#7f93b8}
+.nr-body{border:1px solid #d9d2c3;background:#fffdf8;border-radius:3px;padding:8px 9px;display:flex;align-items:center;gap:7px;min-height:54px;min-width:0;transition:background .12s}
+.nr-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;overflow:hidden}
+.nr-title{font-family:var(--diary-font);font-size:13.5px;line-height:1.35;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nr-snip{font-size:10.5px;line-height:1.4;color:var(--ink-2);opacity:.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nr-mood{width:24px;height:24px;flex:0 0 auto;opacity:.95}
+.nr-mood svg{width:100%;height:100%}
 .note-empty{text-align:center;padding:34px 10px;color:var(--ink-2);font-family:var(--hand);font-size:15px}
 .note-empty .small{font-family:var(--ui);font-size:11.5px;color:var(--ink-3);margin-top:8px}
 

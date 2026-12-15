@@ -1,6 +1,6 @@
 /* 하윤이의 비밀 일기 — 오프라인에서도 열리게 하는 서비스 워커
    앱 화면은 미리 저장하고, 글꼴은 처음 쓸 때 저장해 둡니다. */
-const CACHE = 'hayoon-diary-v1';
+const CACHE = 'hayoon-diary-v2';
 const SHELL = [
   './',
   './index.html',

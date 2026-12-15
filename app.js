@@ -41,14 +41,14 @@
   /* ── 스티커 (감정 9 + 기본 70) ───────────────── */
   const MOOD_STICKERS = window.MOODS.map((m) => ({
     id: 'mood-' + m.id,
-    cat: m.name,
+    cat: '감정',
     name: m.name + ' 감정',
     size: 58,
     svg: m.svg.replace('class="mood-svg"', ''),
     isMood: true,
   }));
   const STICKERS = MOOD_STICKERS.concat(window.BASE_STICKERS);
-  const STICKER_CATS = ['전체', '감정', '테이프', '하트', '별·반짝', '꽃·클로버', '체리', '리본·프레임', '동물', '음식', '날씨', '무드'];
+  const STICKER_CATS = ['전체', '감정', '손그림', '테이프', '하트', '별·반짝', '꽃·클로버', '체리', '리본·프레임', '동물', '음식', '날씨', '무드'];
   const STICKER_BY_ID = STICKERS.reduce((m, s) => ((m[s.id] = s), m), {});
   const stickerAr = (s) => (s.cat === '테이프' ? 0.48 : s.id === 'film' ? 0.72 : s.id === 'tag' ? 0.9 : 1);
 
@@ -113,21 +113,21 @@
   }
 
   const LOCK_SUB = {
-    setup1: '먼저 비밀번호 4자리를 정해 줄래?',
-    setup2: '한 번 더 눌러서 확인해 줘!',
-    unlock: '비밀번호 4자리를 눌러 줘',
-    change1: '지금 비밀번호를 눌러 줘',
-    change2: '새 비밀번호 4자리를 정해 줘',
-    change3: '새 비밀번호를 한 번 더!',
+    setup1: '새 암호 4자리를 정해 줘',
+    setup2: '한 번 더 눌러서 확인!',
+    unlock: '암호 입력',
+    change1: '지금 암호를 눌러 줘',
+    change2: '새 암호 4자리를 정해 줘',
+    change3: '새 암호를 한 번 더!',
   };
 
   function startLock(mode) {
+    if (mode !== 'unlock' || navStack.length > 1) resetNavToBase();
     lockMode = mode;
     lockEntered = '';
     lockFirst = '';
     $('#lockSub').textContent = LOCK_SUB[mode] || LOCK_SUB.unlock;
     paintDots();
-    $('#lockEmoji').innerHTML = (window.MOOD_BY_ID.happy || window.MOODS[0]).svg;
     $('#lock').hidden = false;
     $('#app').hidden = true;
     $('#lock').style.display = 'flex';
@@ -230,6 +230,84 @@
     if (v === 'home') paintHome();
   }
 
+  /* ── 뒤로가기 스택 ──────────────────────────────
+     navStack 의 마지막 칸이 지금 화면이에요.
+     · 시트(속지·스티커·글꼴·감정)가 열려 있으면 → 시트만 닫힘
+     · 일기 쓰기·달력·내 다꾸·준비 중 화면 → 거실로 한 칸
+     · 거실에서는 앱이 훅 닫히지 않게 한 번 물어봐요 */
+  const navStack = [{ v: 'home' }];
+  let exitArmedAt = 0;
+  let navQuiet = 0;
+
+  const navTop = () => navStack[navStack.length - 1];
+
+  function navBase() {
+    for (let i = navStack.length - 1; i >= 0; i--) if (navStack[i].v !== 'sheet') return navStack[i];
+    return { v: 'home' };
+  }
+
+  function applyNav() {
+    const top = navTop();
+    const base = navBase();
+    if (base.v === 'diary' && base.t && base.t !== tab) setTab(base.t);
+    go(base.v);
+    if (top.v === 'sheet') openSheetDom(top.kind);
+    else closeSheetDom();
+  }
+
+  function navPush(layer) {
+    navStack.push(layer);
+    history.pushState({ d: navStack.length }, '');
+    applyNav();
+  }
+
+  function navReplace(layer) {
+    navStack[navStack.length - 1] = layer;
+    history.replaceState({ d: navStack.length }, '');
+    applyNav();
+  }
+
+  function navBack() {
+    if (navStack.length > 1) history.back();
+    else applyNav();
+  }
+
+  function resetNavToBase() {
+    const n = navStack.length - 1;
+    navStack.length = 1;
+    navStack[0] = { v: 'home' };
+    if (n > 0) {
+      navQuiet = 1;
+      history.go(-n);
+    }
+  }
+
+  window.addEventListener('popstate', (e) => {
+    if (navQuiet) {
+      navQuiet = 0;
+      applyNav();
+      return;
+    }
+    const d = (e.state && e.state.d) || 1;
+    if (d < navStack.length) {
+      navStack.length = d;
+      applyNav();
+      return;
+    }
+    if (navStack.length <= 1) {
+      const now = Date.now();
+      if (exitArmedAt && now - exitArmedAt < 2500) {
+        exitArmedAt = 0;
+        history.back();
+        return;
+      }
+      exitArmedAt = now;
+      history.pushState({ d: 1, guard: true }, '');
+      applyNav();
+      toast('한 번 더 누르면 앱에서 나가요 👋');
+    }
+  });
+
   function setTab(t) {
     flushSave();
     tab = t;
@@ -253,10 +331,15 @@
   }
 
   function enterDiary() {
-    go('diary');
     curDate = todayStr();
     openEntry(curDate);
     setTab('write');
+    navPush({ v: 'diary', t: 'write' });
+  }
+
+  function goSoon() {
+    flushSave();
+    navPush({ v: 'soon' });
   }
 
   /* ── 거실 ─────────────────────────────────── */
@@ -534,6 +617,10 @@
   const SHEET_TITLES = { paper: '속지 고르기', sticker: '다꾸 스티커', font: '글씨체 고르기', mood: '오늘의 감정을 골라보세요 ✨' };
 
   function openSheet(kind) {
+    navPush({ v: 'sheet', kind });
+  }
+
+  function openSheetBody(kind) {
     $('#sheetTitle').textContent = SHEET_TITLES[kind] || '';
     const body = $('#sheetBody');
     body.innerHTML = '';
@@ -565,7 +652,15 @@
     $('#sheet').hidden = false;
     $('#sheetBack').hidden = false;
   }
+
+  const openSheetDom = openSheetBody;
+
   function closeSheet() {
+    if (navTop().v === 'sheet') { navBack(); return; }
+    closeSheetDom();
+  }
+
+  function closeSheetDom() {
     $('#sheet').hidden = true;
     $('#sheetBack').hidden = true;
     $('#sheetBody').innerHTML = '';
@@ -730,50 +825,63 @@
     grid.innerHTML = '';
     $('#noteEmpty').hidden = list.length > 0;
 
+    const DAY_EN = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+
     list.forEach((date) => {
       const e = db.entries[date];
-      const p = window.PAPER_BY_ID[e.paper] || window.PAPERS[0];
       const f = FONT_BY_ID[e.font] || FONTS[0];
       const mood = window.MOOD_BY_ID[e.mood];
-      const card = document.createElement('button');
-      card.className = 'note-card';
-      card.style.background = `linear-gradient(rgba(255,253,247,.86),rgba(255,253,247,.86)), ${p.bg}`;
-      card.style.color = p.ink || '#544c40';
-      if (p.frame) card.style.boxShadow = p.frame + ', var(--shadow-s)';
+      const d = parseYmd(date);
+      const wk = d.getDay();
 
+      const row = document.createElement('button');
+      row.className = 'note-row';
+      row.setAttribute('role', 'listitem');
+
+      const dateBox = document.createElement('span');
+      dateBox.className = 'nr-date' + (wk === 0 ? ' sun' : wk === 6 ? ' sat' : '');
+      const dayEl = document.createElement('span');
+      dayEl.className = 'nr-day';
+      dayEl.textContent = DAY_EN[wk];
+      const numEl = document.createElement('span');
+      numEl.className = 'nr-num';
+      numEl.textContent = d.getDate();
+      dateBox.appendChild(dayEl);
+      dateBox.appendChild(numEl);
+
+      const bodyBox = document.createElement('span');
+      bodyBox.className = 'nr-body';
+      const textBox = document.createElement('span');
+      textBox.className = 'nr-text';
       const title = (e.title || '').trim() || (e.text || '').trim().split('\n')[0] || '제목 없는 일기';
-      const snip = (e.text || '').trim().replace(/\n/g, ' ').slice(0, 70);
-
-      const dEl = document.createElement('span');
-      dEl.className = 'nc-date';
-      dEl.textContent = mdLabel(date);
-      const top = document.createElement('span');
-      top.className = 'nc-top';
-      top.appendChild(dEl);
-      if (mood) {
-        const mEl = document.createElement('span');
-        mEl.className = 'nc-mood';
-        mEl.innerHTML = mood.svg;
-        top.appendChild(mEl);
-      }
+      const snip = (e.text || '').trim().replace(/\n/g, ' ').slice(0, 90);
       const tEl = document.createElement('span');
-      tEl.className = 'nc-title';
+      tEl.className = 'nr-title';
       tEl.style.fontFamily = `'${f.face}', var(--ui)`;
       tEl.textContent = title;
-      card.appendChild(top);
-      card.appendChild(tEl);
+      textBox.appendChild(tEl);
       if (snip && snip !== title) {
         const sEl = document.createElement('span');
-        sEl.className = 'nc-snip';
+        sEl.className = 'nr-snip';
         sEl.textContent = snip;
-        card.appendChild(sEl);
+        textBox.appendChild(sEl);
       }
-      card.onclick = () => {
+      bodyBox.appendChild(textBox);
+      if (mood) {
+        const mEl = document.createElement('span');
+        mEl.className = 'nr-mood';
+        mEl.innerHTML = mood.svg;
+        bodyBox.appendChild(mEl);
+      }
+      row.appendChild(dateBox);
+      row.appendChild(bodyBox);
+
+      row.onclick = () => {
         curDate = date;
         openEntry(date);
         setTab('write');
       };
-      grid.appendChild(card);
+      grid.appendChild(row);
     });
   }
 
@@ -937,16 +1045,22 @@
 
     $('#lockNow').addEventListener('click', () => {
       flushSave();
+      resetNavToBase();
       startLock(db.settings.pin ? 'unlock' : 'setup1');
     });
 
     /* 탭 · 뒤로 · 거실 */
-    $$('.tab').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
+    $$('.tab').forEach((b) =>
+      b.addEventListener('click', () => {
+        setTab(b.dataset.tab);
+        if (navTop().v !== 'sheet') navReplace({ v: 'diary', t: b.dataset.tab });
+      })
+    );
     document.addEventListener('click', (e) => {
       const back = e.target.closest('[data-go]');
       if (back && back.dataset.go === 'home') {
         flushSave();
-        go('home');
+        navBack();
       }
     });
 
@@ -990,7 +1104,7 @@
       if (e.target.files && e.target.files[0]) importBackup(e.target.files[0]);
       e.target.value = '';
     });
-    $('#openSoon').addEventListener('click', () => { flushSave(); go('soon'); });
+    $('#openSoon').addEventListener('click', goSoon);
     $('#ideaAdd').addEventListener('click', () => {
       const v = $('#ideaInput').value.trim();
       if (!v) return;
@@ -1019,6 +1133,10 @@
   function boot() {
     db = loadDB();
     $('#roomWrap').innerHTML = window.renderRoom();
+
+    /* 뒤로가기 스택의 바닥: 거실(1칸) + 한 번 더 막이 */
+    history.replaceState({ d: 1 }, '');
+    history.pushState({ d: 1, guard: true }, '');
 
     $('#roomWrap').addEventListener('click', (e) => {
       const tap = e.target.closest('.tap');
