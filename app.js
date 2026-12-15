@@ -1016,8 +1016,6 @@
       if (icons.length) {
         const row = document.createElement('div');
         row.className = 'cv-icons';
-        /* 아이콘이 많으면 조금 작게 — 한 줄에 고르게 담기도록 */
-        row.style.setProperty('--cv-ic', (icons.length <= 7 ? 40 : icons.length <= 9 ? 30 : 24) + 'px');
         icons.forEach((o) => {
           const sp = document.createElement('span');
           if (o.mood) {
@@ -1081,6 +1079,17 @@
 
       card.onclick = () => openDate(date);
       host.appendChild(card);
+    });
+
+    /* 카드 폭에 맞춰 아이콘 크기를 한 줄에 고르게 맞춰요 */
+    requestAnimationFrame(() => {
+      host.querySelectorAll('.cv-icons').forEach((row) => {
+        const n = row.children.length;
+        const w = row.clientWidth;
+        if (!n || w < 60) return;
+        const s = Math.max(18, Math.min(40, Math.floor((w - (n - 1) * 6) / n)));
+        row.style.setProperty('--cv-ic', s + 'px');
+      });
     });
   }
 
