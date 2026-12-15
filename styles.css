@@ -54,7 +54,7 @@ ul{margin:0;padding:0;list-style:none}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 .keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;width:100%;max-width:282px}
 .keypad button{
-  height:60px;border-radius:21px;font-family:var(--ui);font-size:23px;font-weight:400;color:var(--ink);
+  height:60px;border-radius:21px;font-family:var(--ui);font-size:26px;font-weight:400;color:var(--ink);
   background:linear-gradient(180deg,#fffefb,#fdf8f0);
   border:1px solid rgba(255,255,255,.9);
   box-shadow:0 4px 12px rgba(120,100,70,.10), 0 1px 0 rgba(255,255,255,.9) inset;
