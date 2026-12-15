@@ -154,8 +154,11 @@
       <circle cx="50" cy="52" r="9" fill="#eeae9f"/>`) },
     { id: 'polaroid', cat: '리본·프레임', name: '폴라로이드', size: 74, svg: S(`
       <rect x="10" y="12" width="80" height="80" rx="4" fill="#fffdf9" stroke="#ece2d2" stroke-width="2"/>
-      <rect x="18" y="20" width="64" height="48" fill="#f3eee4"/>
-      <path d="M18 68l18-20 12 12 8-8 26 16z" fill="#e3dccd"/>`) },
+      <rect x="18" y="20" width="64" height="48" rx="2" fill="#eaf3dc"/>
+      <circle cx="34" cy="34" r="7" fill="#f7d27a"/>
+      <path d="M18 62c9-11 18-11 27 0 8-7 15-7 22 0v6H18z" fill="#c9dba4"/>
+      <path d="M52 72c2-3 7-1 7 3 0 4-4 6-7 8-3-2-7-4-7-8 0-4 5-6 7-3z" fill="#f3b3ad"/>
+      <path d="M20 78h40" stroke="#f0e7d6" stroke-width="2" stroke-linecap="round"/>`) },
     { id: 'tag', cat: '리본·프레임', name: '라벨 태그', size: 64, svg: S(`
       <path d="M52 18l30 30-22 22-30-30V18z" fill="#f7e7cb" stroke="#e0c9a4" stroke-width="2"/>
       <circle cx="40" cy="30" r="4" fill="#fffdf7" stroke="#e0c9a4" stroke-width="2"/>
