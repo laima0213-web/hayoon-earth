@@ -521,6 +521,8 @@
       db.entries[cur.date] = JSON.parse(JSON.stringify(cur));
     }
     persist();
+    /* 달력·노트를 보는 중에 감정을 골랐을 때도 바로 반영되게 */
+    if (tab === 'notes') renderNotes();
     if (showToast) toast('저장했어! 🌿');
   }
 
