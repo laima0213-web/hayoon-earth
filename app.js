@@ -1016,6 +1016,8 @@
       if (icons.length) {
         const row = document.createElement('div');
         row.className = 'cv-icons';
+        /* 아이콘이 많으면 조금 작게 — 한 줄에 고르게 담기도록 */
+        row.style.setProperty('--cv-ic', (icons.length <= 7 ? 40 : icons.length <= 9 ? 32 : 27) + 'px');
         icons.forEach((o) => {
           const sp = document.createElement('span');
           if (o.mood) {

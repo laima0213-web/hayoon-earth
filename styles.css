@@ -275,9 +275,9 @@ ul{margin:0;padding:0;list-style:none}
 }
 .cv-card:active{transform:scale(.995)}
 .cv-icons{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;padding:0 2px 2px}
-.cv-ic{width:42px;height:42px;display:block;flex:0 0 auto}
+.cv-ic{width:var(--cv-ic,40px);height:var(--cv-ic,40px);display:block;flex:0 0 auto}
 .cv-ic svg{width:100%;height:100%;display:block}
-.cv-ic.emoji{font-size:30px;line-height:42px;text-align:center}
+.cv-ic.emoji{font-size:calc(var(--cv-ic,40px) * .74);line-height:var(--cv-ic,40px);text-align:center}
 .cv-date{font-family:var(--ui);font-size:11.5px;font-weight:600;color:var(--ink-3);letter-spacing:-.1px}
 .cv-title{font-size:16px;line-height:1.4;color:var(--ink);letter-spacing:-.3px;overflow-wrap:anywhere;margin-top:1px}
 .cv-text{font-size:13.5px;line-height:1.9;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;margin-top:2px}
