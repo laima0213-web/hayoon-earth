@@ -808,6 +808,17 @@
   }
 
   function buildMoodPicker(body) {
+    /* 이미 고른 감정을 비우는 버튼 — 누르면 감정 없이 되돌아가요 */
+    if (cur.mood) {
+      const row = document.createElement('div');
+      row.className = 'mood-clear-row';
+      const clear = document.createElement('button');
+      clear.className = 'mood-clear';
+      clear.textContent = '감정 지우기 ✕';
+      clear.onclick = clearMood;
+      row.appendChild(clear);
+      body.appendChild(row);
+    }
     const grid = document.createElement('div');
     grid.className = 'mood-grid';
     window.MOODS.forEach((m) => {
@@ -815,6 +826,8 @@
       b.className = 'mood-cell' + (cur.mood === m.id ? ' on' : '');
       b.innerHTML = `<span class="mc-art">${m.svg}</span><span class="mc-name">${m.name}</span>`;
       b.onclick = () => {
+        /* 고른 감정을 한 번 더 누르면 선택을 풀어요 */
+        if (cur.mood === m.id) { clearMood(); return; }
         cur.mood = m.id;
         paintMoodChip();
         /* 700ms 타이머를 기다리지 않고 바로 저장 — 감정만 골라도 달력·노트에 즉시 남아요 */
@@ -825,6 +838,15 @@
       grid.appendChild(b);
     });
     body.appendChild(grid);
+  }
+
+  /* 고른 감정을 비우고 저장 — 글·제목·스티커도 비었으면 그날 기록을 지워요 */
+  function clearMood() {
+    cur.mood = '';
+    paintMoodChip();
+    saveCurrent(false);
+    closeSheet();
+    toast('감정을 지웠어');
   }
 
   /* ── 노트 모아보기 ─────────────────────────── */
