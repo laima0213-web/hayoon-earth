@@ -52,16 +52,25 @@
   /* ── 스티커 (감정 9 + 기본 70) ───────────────── */
   const MOOD_STICKERS = window.MOODS.map((m) => ({
     id: 'mood-' + m.id,
-    cat: '감정',
-    name: m.name + ' 감정',
+    cat: m.group || '감정',
+    name: m.name,
     size: 58,
     svg: m.svg.replace('class="mood-svg"', ''),
     isMood: true,
   }));
   const STICKERS = MOOD_STICKERS.concat(window.BASE_STICKERS);
-  const STICKER_CATS = ['전체', '감정', '손그림', '테이프', '하트', '별·반짝', '꽃·클로버', '체리', '리본·프레임', '동물', '음식', '날씨', '무드'];
+  const STICKER_CATS = ['전체', '감정', '날씨', '활동', '일상', '손그림', '테이프', '하트', '별·반짝', '꽃·클로버', '체리', '리본·프레임', '동물', '음식', '무드'];
   const STICKER_BY_ID = STICKERS.reduce((m, s) => ((m[s.id] = s), m), {});
   const stickerAr = (s) => (s.cat === '테이프' ? 0.48 : s.id === 'film' ? 0.72 : s.id === 'tag' ? 0.9 : 1);
+
+  /* ── 한 날짜에 여러 개 고른 감정·날씨·활동 ──
+     cur.moods 배열이 기준, 예전 기록의 단일 cur.mood 도 그대로 읽어요 */
+  function moodList(e) {
+    if (!e) return [];
+    let arr = Array.isArray(e.moods) ? e.moods.filter((id) => window.MOOD_BY_ID[id]) : [];
+    if (!arr.length && e.mood && window.MOOD_BY_ID[e.mood]) arr = [e.mood];
+    return arr.filter((id, i) => arr.indexOf(id) === i);
+  }
 
   /* ── 저장 ─────────────────────────────────── */
   const defaultSettings = () => ({ pin: null, lock: false, font: 'kyobo', paper: 'sage-grid', size: 18 });
@@ -352,6 +361,15 @@
     navPush({ v: 'diary', t: 'write' });
   }
 
+  /* 모아보기(달력·카드·공책·목록)에서 그날 일기 열기
+     뒤로가기 층도 '쓰기' 로 바꿔 두어, 시트를 닫아도 노트로 되돌아가지 않게 해요 */
+  function openDate(date) {
+    curDate = date;
+    openEntry(date);
+    setTab('write');
+    if (navTop().v === 'diary') navReplace({ v: 'diary', t: 'write' });
+  }
+
   /* 거실 탭바 · 감정 달력 바로가기 → 다이어리 탭 열기 */
   function openTab(t) {
     setTab(t);
@@ -381,7 +399,7 @@
     });
     const counts = {};
     list.forEach((k) => {
-      const id = db.entries[k].mood;
+      const id = moodList(db.entries[k])[0];
       if (id && window.MOOD_BY_ID[id]) counts[id] = (counts[id] || 0) + 1;
     });
     const top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 4);
@@ -435,6 +453,7 @@
       title: '',
       text: '',
       mood: '',
+      moods: [],
       paper: db.settings.paper,
       font: db.settings.font,
       size: db.settings.size || 18,
@@ -450,6 +469,9 @@
     const e = db.entries[date];
     cur = e ? JSON.parse(JSON.stringify(e)) : entryTemplate(date);
     if (!Array.isArray(cur.items)) cur.items = [];
+    if (!Array.isArray(cur.moods)) cur.moods = [];
+    cur.moods = moodList(cur);
+    if (!cur.mood && cur.moods.length) cur.mood = cur.moods[0];
     if (!cur.paper) cur.paper = db.settings.paper;
     if (!cur.font) cur.font = db.settings.font;
     if (!cur.size) cur.size = db.settings.size || 18;
@@ -479,11 +501,15 @@
   }
 
   function paintMoodChip() {
-    const m = window.MOOD_BY_ID[cur.mood];
+    const ids = moodList(cur);
     const chip = $('#moodChip');
-    if (!m) { chip.hidden = true; chip.innerHTML = ''; return; }
+    if (!ids.length) { chip.hidden = true; chip.innerHTML = ''; chip.classList.remove('multi'); return; }
     chip.hidden = false;
-    chip.innerHTML = m.svg + `<span>${m.name}</span>`;
+    chip.classList.toggle('multi', ids.length > 1);
+    chip.title = ids.map((id) => window.MOOD_BY_ID[id].name).join(' · ');
+    chip.innerHTML = ids
+      .map((id) => `<span class="mc-i">${window.MOOD_BY_ID[id].svg}</span>`)
+      .join('');
   }
 
   function growText() {
@@ -507,7 +533,8 @@
     cur.title = $('#titleInput').value;
     cur.text = $('#diaryText').value;
     /* 감정만 골라도 그날 기록으로 남겨요 (글·제목·스티커 없이도 저장) */
-    const has = cur.title.trim() || cur.text.trim() || (cur.items && cur.items.length) || (cur.mood || '');
+    const has =
+      cur.title.trim() || cur.text.trim() || (cur.items && cur.items.length) || cur.mood || (cur.moods && cur.moods.length);
     /* 공책 모아보기에서 스티커·사진 위치를 그대로 그리려고 속지 크기를 함께 저장 */
     const paperEl = $('#paper');
     if (paperEl && paperEl.clientWidth) {
@@ -686,7 +713,7 @@
 
   /* ── 시트 ─────────────────────────────────── */
   let sheetTab = '전체';
-  const SHEET_TITLES = { paper: '속지 고르기', sticker: '다꾸 스티커', font: '글씨체 고르기', mood: '오늘의 감정을 골라보세요 ✨' };
+  const SHEET_TITLES = { paper: '속지 고르기', sticker: '다꾸 스티커', font: '글씨체 고르기', mood: '오늘의 감정 · 날씨를 골라보세요 ✨' };
 
   function openSheet(kind) {
     navPush({ v: 'sheet', kind });
@@ -807,42 +834,102 @@
     }
   }
 
+  /* ── 오늘의 감정 · 날씨 · 활동 · 일상 고르기 ──
+     한 날짜에 최대 5개까지 눌러 담고, 누른 즉시 저장해요 */
+  const MOOD_MAX = 5;
+  const MOOD_SEC_TITLE = { '날씨': '☀️ 오늘 날씨', '감정': '💗 오늘의 감정', '활동': '🍰 활동 · 간식', '일상': '🎬 오늘 한 일' };
+
   function buildMoodPicker(body) {
-    /* 이미 고른 감정을 비우는 버튼 — 누르면 감정 없이 되돌아가요 */
-    if (cur.mood) {
-      const row = document.createElement('div');
-      row.className = 'mood-clear-row';
-      const clear = document.createElement('button');
-      clear.className = 'mood-clear';
-      clear.textContent = '감정 지우기 ✕';
-      clear.onclick = clearMood;
-      row.appendChild(clear);
-      body.appendChild(row);
-    }
-    const grid = document.createElement('div');
-    grid.className = 'mood-grid';
-    window.MOODS.forEach((m) => {
-      const b = document.createElement('button');
-      b.className = 'mood-cell' + (cur.mood === m.id ? ' on' : '');
-      b.innerHTML = `<span class="mc-art">${m.svg}</span><span class="mc-name">${m.name}</span>`;
-      b.onclick = () => {
-        /* 고른 감정을 한 번 더 누르면 선택을 풀어요 */
-        if (cur.mood === m.id) { clearMood(); return; }
-        cur.mood = m.id;
-        paintMoodChip();
-        /* 700ms 타이머를 기다리지 않고 바로 저장 — 감정만 골라도 달력·노트에 즉시 남아요 */
-        saveCurrent(false);
-        closeSheet();
-        toast('오늘은 ' + m.name + ' ' + (m.word || ''));
-      };
-      grid.appendChild(b);
+    const root = document.createElement('div');
+    root.className = 'mp';
+
+    const top = document.createElement('div');
+    top.className = 'mp-top';
+    const prev = document.createElement('div');
+    prev.className = 'mp-prev';
+    const acts = document.createElement('div');
+    acts.className = 'mp-acts';
+
+    const clear = document.createElement('button');
+    clear.className = 'mp-clear';
+    clear.textContent = '감정 지우기 ✕';
+    clear.onclick = () => {
+      if (!moodList(cur).length) { toast('고른 게 아직 없어'); return; }
+      cur.moods = [];
+      cur.mood = '';
+      sync();
+      paintMoodChip();
+      saveCurrent(false);
+      toast('고른 감정·날씨를 모두 지웠어');
+    };
+
+    const done = document.createElement('button');
+    done.className = 'mp-done';
+    done.textContent = '완료 ✓';
+    done.onclick = () => closeSheet();
+
+    acts.appendChild(clear);
+    acts.appendChild(done);
+    top.appendChild(prev);
+    top.appendChild(acts);
+    root.appendChild(top);
+
+    const cells = [];
+    (window.MOOD_GROUPS || ['감정']).forEach((g) => {
+      const list = window.MOODS.filter((m) => (m.group || '감정') === g);
+      if (!list.length) return;
+      const sec = document.createElement('div');
+      sec.className = 'mp-sec';
+      sec.textContent = MOOD_SEC_TITLE[g] || g;
+      root.appendChild(sec);
+      const grid = document.createElement('div');
+      grid.className = 'mood-grid';
+      list.forEach((m) => {
+        const b = document.createElement('button');
+        b.className = 'mood-cell';
+        b.dataset.id = m.id;
+        b.innerHTML = `<span class="mc-art">${m.svg}</span><span class="mc-name">${m.name}</span>`;
+        b.onclick = () => toggle(m);
+        cells.push(b);
+        grid.appendChild(b);
+      });
+      root.appendChild(grid);
     });
-    body.appendChild(grid);
+    body.appendChild(root);
+
+    function toggle(m) {
+      const arr = moodList(cur);
+      const at = arr.indexOf(m.id);
+      if (at >= 0) {
+        arr.splice(at, 1);
+      } else {
+        if (arr.length >= MOOD_MAX) { toast(`최대 ${MOOD_MAX}개까지 고를 수 있어요`); return; }
+        arr.push(m.id);
+      }
+      cur.moods = arr;
+      cur.mood = arr[0] || '';
+      sync();
+      paintMoodChip();
+      /* 700ms 타이머를 기다리지 않고 바로 저장 — 달력·모아보기에 즉시 반영 */
+      saveCurrent(false);
+      if (at < 0 && arr.length === 1) toast('오늘은 ' + m.name + (m.word ? ' ' + m.word : ''));
+    }
+
+    function sync() {
+      const arr = moodList(cur);
+      cells.forEach((b) => b.classList.toggle('on', arr.indexOf(b.dataset.id) >= 0));
+      prev.innerHTML = arr.length
+        ? arr.map((id) => `<span class="mp-i">${window.MOOD_BY_ID[id].svg}</span>`).join('') +
+          `<span class="mp-cnt">${arr.length}/${MOOD_MAX}</span>`
+        : `<span class="mp-empty">날씨 · 기분 · 뭐 했는지 눌러서 골라요 (${MOOD_MAX}개까지)</span>`;
+    }
+    sync();
   }
 
   /* 고른 감정을 비우고 저장 — 글·제목·스티커도 비었으면 그날 기록을 지워요 */
   function clearMood() {
     cur.mood = '';
+    cur.moods = [];
     paintMoodChip();
     saveCurrent(false);
     closeSheet();
@@ -856,23 +943,143 @@
     renderCalendar();
     renderBook();
     renderCards();
+    renderCardView();
     applyNotesMode();
   }
 
   /* ── 공책 모아보기 ────────────────────────────
      일기 제목 · 감정 · 속지 · 스티커 · 사진 · 본문 전체를
      공책 페이지처럼 위아래로 이어 붙여 한 번에 쭉 읽어요 */
-  let nbMode = 'book';
+  let nbMode = 'card';
 
   function applyNotesMode() {
+    const cv = $('#cardView');
     const bv = $('#bookView');
     const lg = $('#noteGrid');
     const eb = $('#noteEmpty');
+    if (cv) cv.style.display = nbMode === 'card' ? 'flex' : 'none';
     if (bv) bv.style.display = nbMode === 'book' ? 'flex' : 'none';
     if (lg) lg.style.display = nbMode === 'list' ? 'flex' : 'none';
     $$('.nb-toggle button').forEach((b) => b.classList.toggle('on', b.dataset.nb === nbMode));
     const total = Object.keys(db.entries).length;
-    if (eb) eb.hidden = total > 0;
+    if (eb) eb.hidden = total > 0 || nbMode !== 'list';
+  }
+
+  /* ── 카드 모아보기 (1번 사진 스타일) ────────────
+     흰 둥근 카드 위에 그날 고른 감정·날씨·활동 아이콘과
+     일기지에 꾸민 스티커·이모지를 나란히 올리고
+     날짜 · 제목 · 본문 · 사진을 차례대로 보여줘요 */
+  function renderCardView() {
+    const host = $('#cardView');
+    if (!host) return;
+    host.innerHTML = '';
+    const y = calMonth.getFullYear();
+    const m = calMonth.getMonth();
+    const list = Object.keys(db.entries)
+      .filter((k) => {
+        const d = parseYmd(k);
+        return d.getFullYear() === y && d.getMonth() === m;
+      })
+      .sort((a, b) => b.localeCompare(a));
+
+    if (!list.length) {
+      const em = document.createElement('div');
+      em.className = 'cv-empty';
+      em.innerHTML = `<p>${m + 1}월에 쓴 일기가 아직 없어요 🌱</p><p class="small">달력에서 날짜를 누르면 바로 쓸 수 있어요</p>`;
+      host.appendChild(em);
+      return;
+    }
+
+    const head = document.createElement('div');
+    head.className = 'cv-month';
+    head.textContent = `${y}년 ${m + 1}월`;
+    host.appendChild(head);
+
+    list.forEach((date) => {
+      const e = db.entries[date];
+      const f = FONT_BY_ID[e.font] || FONTS[0];
+      const d = parseYmd(date);
+      const items = Array.isArray(e.items) ? e.items : [];
+      const photos = items.filter((it) => it.type === 'photo');
+
+      const card = document.createElement('button');
+      card.className = 'cv-card';
+      card.dataset.date = date;
+      card.style.fontFamily = `'${f.face}', var(--ui)`;
+
+      /* 1) 고른 감정·날씨·활동 + 꾸민 스티커·이모지 */
+      const icons = moodList(e).map((id) => ({ mood: id }));
+      items.forEach((it) => {
+        if (it.type === 'photo') return;
+        icons.push({ item: it });
+      });
+      if (icons.length) {
+        const row = document.createElement('div');
+        row.className = 'cv-icons';
+        icons.forEach((o) => {
+          const sp = document.createElement('span');
+          if (o.mood) {
+            sp.className = 'cv-ic';
+            sp.innerHTML = window.MOOD_BY_ID[o.mood].svg;
+          } else if (o.item.kind === 'emoji') {
+            sp.className = 'cv-ic emoji';
+            sp.textContent = o.item.emoji || '';
+          } else {
+            sp.className = 'cv-ic';
+            sp.innerHTML = o.item.svg || '';
+          }
+          row.appendChild(sp);
+        });
+        card.appendChild(row);
+      }
+
+      /* 2) 날짜 */
+      const dEl = document.createElement('div');
+      dEl.className = 'cv-date';
+      dEl.textContent = `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())} ${DAYS[d.getDay()]}요일`;
+      card.appendChild(dEl);
+
+      /* 3) 제목 · 본문 */
+      const title = (e.title || '').trim();
+      if (title) {
+        const tEl = document.createElement('div');
+        tEl.className = 'cv-title';
+        tEl.textContent = title;
+        card.appendChild(tEl);
+      }
+      const body = (e.text || '').trim();
+      if (body) {
+        const xEl = document.createElement('div');
+        xEl.className = 'cv-text';
+        xEl.textContent = body;
+        card.appendChild(xEl);
+      }
+      if (!title && !body && !icons.length && !photos.length) {
+        const emEl = document.createElement('div');
+        emEl.className = 'cv-empty-line';
+        emEl.textContent = '이날은 마음만 남겼어요';
+        card.appendChild(emEl);
+      }
+
+      /* 4) 일기지에 붙인 사진 */
+      if (photos.length) {
+        const ph = document.createElement('div');
+        ph.className = 'cv-photos';
+        photos.forEach((it) => {
+          const fig = document.createElement('div');
+          fig.className = 'cv-photo';
+          const img = document.createElement('img');
+          img.src = it.src;
+          img.alt = '';
+          fig.appendChild(img);
+          ph.appendChild(fig);
+        });
+        card.appendChild(ph);
+      }
+
+      card.onclick = () => openDate(date);
+      host.appendChild(card);
+    });
   }
 
   function bookPage(date, e, W) {
@@ -880,7 +1087,7 @@
     const f = FONT_BY_ID[e.font] || FONTS[0];
     const d = parseYmd(date);
     const wk = d.getDay();
-    const mood = window.MOOD_BY_ID[e.mood];
+    const moods = moodList(e).map((id) => window.MOOD_BY_ID[id]);
 
     const sheet = document.createElement('div');
     sheet.className = 'bk-sheet';
@@ -905,10 +1112,10 @@
     dEl.className = 'bk-date' + (wk === 0 ? ' sun' : wk === 6 ? ' sat' : '');
     dEl.textContent = `${d.getMonth() + 1}.${d.getDate()} ${DAYS[wk]}요일`;
     head.appendChild(dEl);
-    if (mood) {
+    if (moods.length) {
       const mEl = document.createElement('span');
       mEl.className = 'bk-mood';
-      mEl.innerHTML = mood.svg;
+      mEl.innerHTML = moods.map((m) => `<i>${m.svg}</i>`).join('');
       head.appendChild(mEl);
     }
     paper.appendChild(head);
@@ -916,7 +1123,7 @@
     const body = (e.text || '').trim();
     const itemsAll = Array.isArray(e.items) ? e.items : [];
     /* 마음만 남긴 날은 '제목 없는 일기' 대신 감정만 보여 줘요 */
-    const title = (e.title || '').trim() || (body || itemsAll.length || !mood ? '제목 없는 일기' : '');
+    const title = (e.title || '').trim() || (body || itemsAll.length || !moods.length ? '제목 없는 일기' : '');
     if (title) {
       const tEl = document.createElement('div');
       tEl.className = 'bk-title';
@@ -961,11 +1168,7 @@
     }
 
     sheet.appendChild(paper);
-    sheet.addEventListener('click', () => {
-      curDate = date;
-      openEntry(date);
-      setTab('write');
-    });
+    sheet.addEventListener('click', () => openDate(date));
     return sheet;
   }
 
@@ -1023,15 +1226,13 @@
       if (wk === 6) cls.push('sat');
       if (c.date === today) cls.push('today');
       if (c.date === curDate && tab === 'write') cls.push('sel');
-      const mood = e && e.mood ? window.MOOD_BY_ID[e.mood] : null;
+      const mood = moodList(e)[0] ? window.MOOD_BY_ID[moodList(e)[0]] : null;
       if (mood) cls.push('has');
       b.className = cls.join(' ');
       b.dataset.date = c.date;
       b.innerHTML = `<span class="num">${c.n}</span>${mood ? `<span class="md">${mood.svg}</span>` : ''}`;
       b.onclick = () => {
-        curDate = c.date;
-        openEntry(c.date);
-        setTab('write');
+        openDate(c.date);
         if (!db.entries[c.date]) toast('이날 일기를 새로 써 볼까? ✍️');
       };
       grid.appendChild(b);
@@ -1059,7 +1260,7 @@
     list.forEach((date) => {
       const e = db.entries[date];
       const f = FONT_BY_ID[e.font] || FONTS[0];
-      const mood = window.MOOD_BY_ID[e.mood];
+      const mood = moodList(e)[0] ? window.MOOD_BY_ID[moodList(e)[0]] : null;
       const d = parseYmd(date);
       const wk = d.getDay();
 
@@ -1105,11 +1306,7 @@
       row.appendChild(dateBox);
       row.appendChild(bodyBox);
 
-      row.onclick = () => {
-        curDate = date;
-        openEntry(date);
-        setTab('write');
-      };
+      row.onclick = () => openDate(date);
       grid.appendChild(row);
     });
   }
@@ -1303,12 +1500,13 @@
       openTab('notes');
     });
 
-    /* 공책 보기 ↔ 간단 목록 */
+    /* 카드 보기 ↔ 공책 보기 ↔ 간단 목록 */
     $$('.nb-toggle button').forEach((b) =>
       b.addEventListener('click', () => {
-        nbMode = b.dataset.nb || 'book';
+        nbMode = b.dataset.nb || 'card';
         applyNotesMode();
         if (nbMode === 'book') renderBook();
+        else if (nbMode === 'card') renderCardView();
       })
     );
     document.addEventListener('click', (e) => {

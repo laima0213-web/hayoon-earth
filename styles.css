@@ -150,8 +150,10 @@ ul{margin:0;padding:0;list-style:none}
 .paper{position:relative;min-height:100%;overflow:hidden}
 .paper-inner{position:relative;display:flex;flex-direction:column;padding:16px 18px 30px;min-height:100%;z-index:1}
 .mood-chip{align-self:flex-start;display:inline-flex;align-items:center;gap:5px;padding:3px 10px 3px 4px;border-radius:999px;background:rgba(255,255,255,.72);box-shadow:var(--shadow-s);margin-bottom:6px}
-.mood-chip svg{width:22px;height:22px}
-.mood-chip span{font-size:11px;font-weight:700;color:var(--ink-2)}
+.mood-chip{gap:2px;padding:3px 9px 3px 5px}
+.mood-chip .mc-i{display:block;width:22px;height:22px;line-height:0}
+.mood-chip .mc-i svg{width:100%;height:100%;display:block}
+.mood-chip.multi .mc-i{width:19px;height:19px}
 .paper-title{width:100%;background:none;border:0;outline:none;font-family:var(--diary-font);font-size:23px;line-height:1.4;color:inherit;padding:2px 0 4px}
 .paper-title::placeholder{color:currentColor;opacity:.34}
 .paper-text{
@@ -247,7 +249,8 @@ ul{margin:0;padding:0;list-style:none}
 .bk-date{font-family:var(--ui);font-size:11.5px;font-weight:700;color:var(--ink-2);letter-spacing:-.2px}
 .bk-date.sun{color:#d97a6c}
 .bk-date.sat{color:#7f93b8}
-.bk-mood{width:26px;height:26px;margin-left:auto;display:block}
+.bk-mood{margin-left:auto;display:flex;align-items:center;gap:2px}
+.bk-mood i{width:22px;height:22px;display:block}
 .bk-mood svg{width:100%;height:100%}
 .bk-title{position:relative;font-size:18px;line-height:1.4;margin:2px 0 6px;letter-spacing:-.3px;overflow-wrap:anywhere}
 .bk-text{position:relative;font-size:14.5px;line-height:1.95;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -259,6 +262,31 @@ ul{margin:0;padding:0;list-style:none}
 .bk-layer .bit .photo-frame{width:100%;height:100%;background:#fff;padding:4px 4px 14px;border-radius:4px;box-shadow:0 4px 10px rgba(80,66,40,.16)}
 .bk-layer .bit .photo-frame img{border-radius:2px;height:calc(100% - 10px)}
 .bk-layer .bit .emoji{display:grid;place-items:center;width:100%;height:100%;font-size:calc(var(--sz,44px) * .84);line-height:1}
+
+/* ─────────── 카드 모아보기 (1번 사진 스타일) ─────────── */
+.card-view{display:flex;flex-direction:column;gap:12px}
+.cv-month{text-align:center;font-family:var(--hand);font-size:14px;color:var(--sage-700);padding:2px 0 0}
+.cv-card{
+  display:flex;flex-direction:column;align-items:center;gap:7px;width:100%;
+  background:#fff;border:1px solid #f2eee4;border-radius:22px;
+  padding:18px 16px 20px;text-align:center;
+  box-shadow:0 6px 18px rgba(94,80,54,.10), 0 1px 0 rgba(255,255,255,.9) inset;
+  transition:transform .12s;
+}
+.cv-card:active{transform:scale(.995)}
+.cv-icons{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;padding:0 2px 2px}
+.cv-ic{width:42px;height:42px;display:block;flex:0 0 auto}
+.cv-ic svg{width:100%;height:100%;display:block}
+.cv-ic.emoji{font-size:30px;line-height:42px;text-align:center}
+.cv-date{font-family:var(--ui);font-size:11.5px;font-weight:600;color:var(--ink-3);letter-spacing:-.1px}
+.cv-title{font-size:16px;line-height:1.4;color:var(--ink);letter-spacing:-.3px;overflow-wrap:anywhere;margin-top:1px}
+.cv-text{font-size:13.5px;line-height:1.9;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;margin-top:2px}
+.cv-empty-line{font-size:12px;color:var(--ink-3)}
+.cv-photos{display:flex;flex-direction:column;gap:8px;width:100%;margin-top:4px}
+.cv-photo{width:100%;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 3px 10px rgba(80,66,40,.12)}
+.cv-photo img{width:100%;height:auto;display:block}
+.cv-empty{text-align:center;padding:30px 10px;color:var(--ink-2);font-family:var(--hand);font-size:15px}
+.cv-empty .small{font-family:var(--ui);font-size:11.5px;color:var(--ink-3);margin-top:8px}
 
 /* ─────────── 다꾸 & 설정 ─────────── */
 .deco-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px calc(20px + var(--safe-b));background:var(--sage-25)}
@@ -321,7 +349,7 @@ ul{margin:0;padding:0;list-style:none}
 
 /* ─────────── 시트 ─────────── */
 .sheet-back{position:fixed;inset:0;background:rgba(60,52,38,.28);z-index:40;backdrop-filter:blur(1px)}
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;background:var(--cream);border-radius:24px 24px 0 0;box-shadow:0 -10px 40px rgba(70,60,40,.18);max-height:74vh;display:flex;flex-direction:column;animation:up .22s ease}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;background:var(--cream);border-radius:24px 24px 0 0;box-shadow:0 -10px 40px rgba(70,60,40,.18);max-height:82vh;display:flex;flex-direction:column;animation:up .22s ease}
 @keyframes up{from{transform:translateY(16px);opacity:.6}to{transform:translateY(0);opacity:1}}
 .sheet-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 8px}
 .sheet-head span{font-size:14.5px;font-weight:700}
@@ -335,16 +363,24 @@ ul{margin:0;padding:0;list-style:none}
 .toast{position:fixed;left:50%;bottom:calc(122px + var(--safe-b));transform:translateX(-50%);z-index:60;background:rgba(64,56,42,.92);color:#fff;font-size:12.5px;padding:10px 16px;border-radius:999px;box-shadow:var(--shadow-m);animation:tin .2s}
 @keyframes tin{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
 
-/* ─────────── 감정 선택 3×3 ─────────── */
-.mood-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px}
-.mood-cell{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 4px 8px;border-radius:16px;background:var(--cream-2);border:1.5px solid transparent}
-.mood-cell.on{border-color:var(--cherry);background:#fffdf8}
-.mood-cell .mc-art{width:54px;height:54px}
+/* ─────────── 감정 · 날씨 · 활동 고르기 ─────────── */
+.mp-top{display:flex;align-items:center;gap:8px;padding:2px 0 4px}
+.mp-prev{flex:1;min-width:0;display:flex;align-items:center;gap:3px;flex-wrap:wrap;min-height:30px}
+.mp-prev .mp-i{width:27px;height:27px;display:block}
+.mp-prev .mp-i svg{width:100%;height:100%}
+.mp-prev .mp-cnt{font-size:10.5px;font-weight:700;color:var(--ink-3);margin-left:2px}
+.mp-prev .mp-empty{font-size:11px;color:var(--ink-3);line-height:1.4}
+.mp-acts{flex:0 0 auto;display:flex;align-items:center;gap:6px}
+.mp-clear{font-size:11px;font-weight:700;color:var(--cherry);background:var(--blush-2);border:1px solid var(--blush);border-radius:999px;padding:6px 10px;white-space:nowrap}
+.mp-done{font-size:11.5px;font-weight:700;color:#fff;background:var(--sage-500);border-radius:999px;padding:7px 13px;white-space:nowrap}
+.mp-sec{margin:12px 2px 6px;font-size:11.5px;font-weight:700;color:var(--sage-700);letter-spacing:-.1px}
+.mood-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:2px}
+.mood-cell{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px 5px;border-radius:14px;background:var(--cream-2);border:1.5px solid transparent}
+.mood-cell.on{border-color:var(--cherry);background:#fffdf8;box-shadow:0 2px 8px rgba(226,89,63,.12)}
+.mood-cell .mc-art{width:46px;height:46px}
 .mood-cell .mc-art svg{width:100%;height:100%}
-.mood-cell .mc-name{font-size:11px;font-weight:700;color:var(--ink-2)}
+.mood-cell .mc-name{font-size:10px;font-weight:700;color:var(--ink-2);letter-spacing:-.2px}
 .mood-cell.on .mc-name{color:var(--cherry)}
-.mood-clear-row{display:flex;justify-content:flex-end;margin:2px 0 0}
-.mood-clear{font-size:11.5px;font-weight:700;color:var(--cherry);background:var(--blush-2);border:1px solid var(--blush);border-radius:999px;padding:6px 12px}
 
 .font-size-row{display:flex;align-items:center;gap:12px;margin:12px 2px 4px}
 .font-size-row input{flex:1}
