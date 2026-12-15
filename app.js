@@ -1087,7 +1087,7 @@
         const n = row.children.length;
         const w = row.clientWidth;
         if (!n || w < 60) return;
-        const s = Math.max(18, Math.min(40, Math.floor((w - (n - 1) * 6) / n)));
+        const s = Math.max(18, Math.min(40, Math.floor((w - 6 - (n - 1) * 6) / n)));
         row.style.setProperty('--cv-ic', s + 'px');
       });
     });
