@@ -231,10 +231,13 @@ async def main():
                    todayMood: db.entries['2026-12-15']?.mood, todayFont: db.entries['2026-12-15']?.font};
         }""")
 
-        # ── 10. 준비 중 화면 ──
-        await pg.evaluate("() => { document.querySelectorAll('.view').forEach(v=>v.hidden=true); document.querySelector('#v-soon').hidden=false; }")
-        await pg.wait_for_timeout(300)
+        # ── 10. 준비 중 화면 (다꾸 탭 버튼으로 이동) ──
+        await pg.click('.tab[data-tab="decorate"]'); await pg.wait_for_timeout(500)
+        await pg.click('#openSoon'); await pg.wait_for_timeout(500)
+        report['checks']['soon_view'] = await pg.is_visible('#v-soon')
         await pg.screenshot(path=f'{SHOTS}/hayoon-soon.png')
+        await pg.click('#v-soon .icon-btn.back'); await pg.wait_for_timeout(400)
+        report['checks']['soon_back_home'] = await pg.is_visible('#v-home')
 
         await b.close()
     httpd.shutdown()

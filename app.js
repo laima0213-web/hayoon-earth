@@ -990,6 +990,7 @@
       if (e.target.files && e.target.files[0]) importBackup(e.target.files[0]);
       e.target.value = '';
     });
+    $('#openSoon').addEventListener('click', () => { flushSave(); go('soon'); });
     $('#ideaAdd').addEventListener('click', () => {
       const v = $('#ideaInput').value.trim();
       if (!v) return;
