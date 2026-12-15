@@ -38,6 +38,17 @@
   ];
   const FONT_BY_ID = FONTS.reduce((m, f) => ((m[f.id] = f), m), {});
 
+  /* ── 고른 손글씨를 앱 전체에 적용 ───────────────
+     일기 본문뿐 아니라 상단바·거실·달력·버튼·설정까지 모두 같은 글씨로 */
+  function applyFont(f) {
+    if (!f) return;
+    const root = document.documentElement;
+    root.style.setProperty('--ui', `'${f.face}', 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif`);
+    root.style.setProperty('--hand', `'${f.face}', 'OmuPretty', sans-serif`);
+    root.style.setProperty('--diary-font', `'${f.face}', 'Kyobo2019', sans-serif`);
+    root.dataset.font = f.id;
+  }
+
   /* ── 스티커 (감정 9 + 기본 70) ───────────────── */
   const MOOD_STICKERS = window.MOODS.map((m) => ({
     id: 'mood-' + m.id,
@@ -227,7 +238,10 @@
       const el = document.getElementById(id);
       if (el) el.hidden = id !== 'v-' + v;
     });
-    if (v === 'home') paintHome();
+    if (v === 'home') {
+      $$('.tab').forEach((b) => b.classList.toggle('on', b.dataset.tab === 'home'));
+      paintHome();
+    }
   }
 
   /* ── 뒤로가기 스택 ──────────────────────────────
@@ -327,6 +341,7 @@
       renderDecorate();
     } else {
       if (!cur || cur.date !== curDate) openEntry(curDate);
+      requestAnimationFrame(growText);
     }
   }
 
@@ -335,6 +350,14 @@
     openEntry(curDate);
     setTab('write');
     navPush({ v: 'diary', t: 'write' });
+  }
+
+  /* 거실 탭바 · 감정 달력 바로가기 → 다이어리 탭 열기 */
+  function openTab(t) {
+    setTab(t);
+    if (navTop().v === 'diary') navReplace({ v: 'diary', t });
+    else if (navTop().v === 'home') navPush({ v: 'diary', t });
+    else navReplace({ v: 'diary', t });
   }
 
   function goSoon() {
@@ -348,6 +371,44 @@
     $('#homeDate').textContent = `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 ${DAYS[d.getDay()]}요일`;
     const h = d.getHours();
     $('#homeHello').textContent = h < 12 ? '좋은 아침이야, 윤아!' : h < 18 ? '안녕, 윤아!' : '오늘도 수고했어, 윤아!';
+
+    /* 이번 달 기록 요약 */
+    const y = d.getFullYear();
+    const m = d.getMonth();
+    const list = Object.keys(db.entries).filter((k) => {
+      const dd = parseYmd(k);
+      return dd.getFullYear() === y && dd.getMonth() === m;
+    });
+    const counts = {};
+    list.forEach((k) => {
+      const id = db.entries[k].mood;
+      if (id && window.MOOD_BY_ID[id]) counts[id] = (counts[id] || 0) + 1;
+    });
+    const top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 4);
+
+    const host = $('#homeMoods');
+    if (host) {
+      host.innerHTML = '';
+      top.forEach(([id]) => {
+        const mm = window.MOOD_BY_ID[id];
+        const s = document.createElement('span');
+        s.style.background = mm.soft || '#f3ecdd';
+        s.innerHTML = mm.svg;
+        host.appendChild(s);
+      });
+      if (!top.length) {
+        ['#fdf2c9', '#e6efd6', '#fde4ea', '#efece4'].forEach((c) => {
+          const s = document.createElement('span');
+          s.style.background = c;
+          s.style.opacity = '.55';
+          host.appendChild(s);
+        });
+      }
+    }
+    $('#homeMonthTitle').textContent = list.length ? `${m + 1}월엔 ${list.length}일 썼어요` : `${m + 1}월 기록은 아직 없어요`;
+    $('#homeMonthSub').textContent = top.length
+      ? top.map(([id, n]) => `${window.MOOD_BY_ID[id].name} ${n}`).join(' · ')
+      : '한 줄이라도 남겨 볼까?';
   }
 
   let bubTimer = null;
@@ -412,6 +473,8 @@
     paintMoodChip();
     renderItems();
     growText();
+    /* 화면이 막 열려 높이가 0일 때를 대비해 한 번 더 */
+    requestAnimationFrame(() => { if (view === 'diary' && tab === 'write') growText(); });
     $('#paperScroll').scrollTop = 0;
   }
 
@@ -444,6 +507,12 @@
     cur.title = $('#titleInput').value;
     cur.text = $('#diaryText').value;
     const has = cur.title.trim() || cur.text.trim() || (cur.items && cur.items.length);
+    /* 공책 모아보기에서 스티커·사진 위치를 그대로 그리려고 속지 크기를 함께 저장 */
+    const paperEl = $('#paper');
+    if (paperEl && paperEl.clientWidth) {
+      cur.pw = paperEl.clientWidth;
+      cur.ph = paperEl.clientHeight;
+    }
     if (!has) {
       delete db.entries[cur.date];
     } else {
@@ -759,7 +828,138 @@
 
   function renderNotes() {
     renderCalendar();
+    renderBook();
     renderCards();
+    applyNotesMode();
+  }
+
+  /* ── 공책 모아보기 ────────────────────────────
+     일기 제목 · 감정 · 속지 · 스티커 · 사진 · 본문 전체를
+     공책 페이지처럼 위아래로 이어 붙여 한 번에 쭉 읽어요 */
+  let nbMode = 'book';
+
+  function applyNotesMode() {
+    const bv = $('#bookView');
+    const lg = $('#noteGrid');
+    const eb = $('#noteEmpty');
+    if (bv) bv.style.display = nbMode === 'book' ? 'flex' : 'none';
+    if (lg) lg.style.display = nbMode === 'list' ? 'flex' : 'none';
+    $$('.nb-toggle button').forEach((b) => b.classList.toggle('on', b.dataset.nb === nbMode));
+    const total = Object.keys(db.entries).length;
+    if (eb) eb.hidden = total > 0;
+  }
+
+  function bookPage(date, e, W) {
+    const p = window.PAPER_BY_ID[e.paper] || window.PAPERS[0];
+    const f = FONT_BY_ID[e.font] || FONTS[0];
+    const d = parseYmd(date);
+    const wk = d.getDay();
+    const mood = window.MOOD_BY_ID[e.mood];
+
+    const sheet = document.createElement('div');
+    sheet.className = 'bk-sheet';
+    sheet.dataset.date = date;
+    sheet.setAttribute('role', 'button');
+    sheet.style.fontFamily = `'${f.face}', var(--ui)`;
+
+    const paper = document.createElement('div');
+    paper.className = 'bk-paper';
+    paper.style.color = p.ink || '#544c40';
+
+    const bg = document.createElement('div');
+    bg.className = 'bk-bg';
+    bg.style.background = p.bg;
+    bg.style.backgroundColor = '#fffdf7';
+    if (p.frame) bg.style.boxShadow = p.frame;
+    paper.appendChild(bg);
+
+    const head = document.createElement('div');
+    head.className = 'bk-head';
+    const dEl = document.createElement('span');
+    dEl.className = 'bk-date' + (wk === 0 ? ' sun' : wk === 6 ? ' sat' : '');
+    dEl.textContent = `${d.getMonth() + 1}.${d.getDate()} ${DAYS[wk]}요일`;
+    head.appendChild(dEl);
+    if (mood) {
+      const mEl = document.createElement('span');
+      mEl.className = 'bk-mood';
+      mEl.innerHTML = mood.svg;
+      head.appendChild(mEl);
+    }
+    paper.appendChild(head);
+
+    const title = (e.title || '').trim() || '제목 없는 일기';
+    const tEl = document.createElement('div');
+    tEl.className = 'bk-title';
+    tEl.textContent = title;
+    paper.appendChild(tEl);
+
+    const body = (e.text || '').trim();
+    if (body) {
+      const xEl = document.createElement('div');
+      xEl.className = 'bk-text';
+      xEl.textContent = body;
+      paper.appendChild(xEl);
+    }
+
+    /* 속지 위에 붙인 스티커 · 사진 */
+    const items = Array.isArray(e.items) ? e.items : [];
+    if (items.length) {
+      const scale = W / (e.pw || 390);
+      const layer = document.createElement('div');
+      layer.className = 'bk-layer';
+      let maxY = 0;
+      items.forEach((it) => {
+        const el = document.createElement('div');
+        el.className = 'bit';
+        el.style.left = (it.x * scale) + 'px';
+        el.style.top = (it.y * scale) + 'px';
+        el.style.width = (it.w * scale) + 'px';
+        el.style.height = (it.h * scale) + 'px';
+        el.style.transform = `rotate(${it.rot || 0}deg)`;
+        if (it.type === 'photo') el.innerHTML = `<div class="photo-frame"><img src="${it.src}" alt=""></div>`;
+        else if (it.kind === 'emoji') el.innerHTML = `<span class="emoji" style="--sz:${it.h * scale}px">${it.emoji}</span>`;
+        else el.innerHTML = it.svg || '';
+        layer.appendChild(el);
+        maxY = Math.max(maxY, (it.y + it.h) * scale);
+      });
+      paper.appendChild(layer);
+      paper.style.minHeight = Math.round(maxY + 22) + 'px';
+    } else if (!body) {
+      const em = document.createElement('div');
+      em.className = 'bk-empty';
+      em.textContent = '이날은 글 없이 마음만 남겼어요';
+      paper.appendChild(em);
+    }
+
+    sheet.appendChild(paper);
+    sheet.addEventListener('click', () => {
+      curDate = date;
+      openEntry(date);
+      setTab('write');
+    });
+    return sheet;
+  }
+
+  function renderBook() {
+    const host = $('#bookView');
+    if (!host) return;
+    host.innerHTML = '';
+    const dates = Object.keys(db.entries).sort((a, b) => b.localeCompare(a));
+    const W = (host.clientWidth || 0) > 40 ? host.clientWidth : 334;
+    let lastMonth = '';
+    dates.forEach((date) => {
+      const e = db.entries[date];
+      const d = parseYmd(date);
+      const mk = `${d.getFullYear()}-${d.getMonth()}`;
+      if (mk !== lastMonth) {
+        lastMonth = mk;
+        const div = document.createElement('div');
+        div.className = 'bk-div';
+        div.innerHTML = `<span>${d.getFullYear()} · ${d.getMonth() + 1}월</span>`;
+        host.appendChild(div);
+      }
+      host.appendChild(bookPage(date, e, W));
+    });
   }
 
   function renderCalendar() {
@@ -897,9 +1097,10 @@
       b.onclick = () => {
         db.settings.font = f.id;
         persist();
+        applyFont(f);
         if (cur) { cur.font = f.id; paintPaper(); }
         renderDecorate();
-        toast(f.name + ' 글씨를 좋아하네!');
+        toast(f.name + ' 글씨로 앱 전체를 바꿨어!');
       };
       fl.appendChild(b);
     });
@@ -1052,8 +1253,33 @@
     /* 탭 · 뒤로 · 거실 */
     $$('.tab').forEach((b) =>
       b.addEventListener('click', () => {
-        setTab(b.dataset.tab);
-        if (navTop().v !== 'sheet') navReplace({ v: 'diary', t: b.dataset.tab });
+        if (b.dataset.tab === 'home') {
+          flushSave();
+          if (navStack.length > 1) navBack();
+          else { navReplace({ v: 'home' }); }
+          return;
+        }
+        openTab(b.dataset.tab);
+      })
+    );
+
+    /* 거실 카드 · 오늘 일기 · 이번 달 */
+    $('#homeCta').addEventListener('click', enterDiary);
+    $('#homeLock').addEventListener('click', () => {
+      flushSave();
+      resetNavToBase();
+      startLock(db.settings.pin ? 'unlock' : 'setup1');
+    });
+    $('#homeMonthGo').addEventListener('click', () => {
+      openTab('notes');
+    });
+
+    /* 공책 보기 ↔ 간단 목록 */
+    $$('.nb-toggle button').forEach((b) =>
+      b.addEventListener('click', () => {
+        nbMode = b.dataset.nb || 'book';
+        applyNotesMode();
+        if (nbMode === 'book') renderBook();
       })
     );
     document.addEventListener('click', (e) => {
@@ -1132,6 +1358,7 @@
   /* ── 시작 ─────────────────────────────────── */
   function boot() {
     db = loadDB();
+    applyFont(FONT_BY_ID[db.settings.font] || FONTS[0]);
     $('#roomWrap').innerHTML = window.renderRoom();
 
     /* 뒤로가기 스택의 바닥: 거실(1칸) + 한 번 더 막이 */
