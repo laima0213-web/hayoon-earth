@@ -1085,9 +1085,13 @@
     requestAnimationFrame(() => {
       host.querySelectorAll('.cv-icons').forEach((row) => {
         const n = row.children.length;
-        const w = row.clientWidth;
-        if (!n || w < 60) return;
-        const s = Math.max(18, Math.min(40, Math.floor((w - 6 - (n - 1) * 6) / n)));
+        const card = row.closest('.cv-card');
+        if (!n || !card) return;
+        const cs = getComputedStyle(card);
+        const avail =
+          card.clientWidth - parseFloat(cs.paddingLeft || 0) - parseFloat(cs.paddingRight || 0) - 6;
+        if (!(avail > 60)) return;
+        const s = Math.max(18, Math.min(40, Math.floor((avail - (n - 1) * 6) / n)));
         row.style.setProperty('--cv-ic', s + 'px');
       });
     });
