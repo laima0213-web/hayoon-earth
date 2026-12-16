@@ -124,15 +124,6 @@ ul{margin:0;padding:0;list-style:none}
 .hm-tx span{display:block;font-size:10.5px;color:var(--ink-3);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hm-go{flex:0 0 auto;font-size:11px;font-weight:700;color:var(--sage-700);background:var(--sage-50);padding:7px 10px;border-radius:11px}
 .home-foot{margin-top:auto;text-align:center;font-size:10px;color:var(--ink-3);padding:12px 0 6px}
-/* ☁️ 클라우드 안내 배너(동기화 전에만) */
-.home-cloud{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;padding:10px 13px;border-radius:19px;
-  background:linear-gradient(180deg,#f5faf0,#fffdf8);border:1px dashed #cfe0b8;text-align:left}
-.home-cloud:active{transform:scale(.995)}
-.home-cloud .hc-ic{width:30px;height:30px;border-radius:11px;background:#eaf3dc;display:grid;place-items:center;font-size:15px;flex:0 0 auto}
-.home-cloud .hc-tx{flex:1;min-width:0;display:flex;flex-direction:column}
-.home-cloud .hc-tx b{font-family:var(--hand);font-size:13.5px;font-weight:400;color:var(--sage-700)}
-.home-cloud .hc-tx i{font-style:normal;font-size:10px;color:var(--ink-3);margin-top:2px}
-.home-cloud .hc-go{color:var(--sage-700);font-size:15px;flex:0 0 auto}
 .home-tabs{padding-bottom:calc(8px + var(--safe-b))}
 
 /* ─────────── 공통 상단 바 ─────────── */

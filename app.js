@@ -1854,7 +1854,7 @@
       const when = cloud.lastSync && st !== 'connecting' ? ` · 마지막 ${cloudTime(cloud.lastSync)}` : '';
       html =
         `<p class="cl-state ${st}"><span class="cl-dot"></span>${badge}${when}</p>` +
-        `<p class="card-sub">이 폰과 클라우드 일기를 날짜별로 맞췄어요. 새로 쓴 일기는 저절로 올라가요.</p>` +
+        `<p class="card-sub">폰을 바꿔도 일기를 이어 쓸 수 있게 안전하게 백업 중이에요.</p>` +
         `<p class="cl-acct">${esc(cloud.email)}</p>` +
         `<div class="two-btn"><button class="wide-btn" id="cloudSync">지금 동기화</button>` +
         `<button class="wide-btn ghost" id="cloudOut">로그아웃</button></div>`;
@@ -1865,7 +1865,7 @@
         `<button class="wide-btn" id="cloudRetry">다시 해 보기</button>`;
     } else {
       html =
-        `<p class="card-sub">한 번만 로그인하면 윤이 폰과 엄마 폰에 같은 일기가 보여요. 로그인하지 않아도 이 폰 일기는 그대로 쓸 수 있어요.</p>` +
+        `<p class="card-sub">한 번만 로그인해 두면 일기가 안전하게 자동 백업돼요. 로그인하지 않아도 이 폰 일기는 그대로 쓸 수 있어요.</p>` +
         `<div class="cl-form"><input id="cloudEmail" type="email" inputmode="email" autocomplete="username" value="${esc(cloud.email || CLOUD.ACCOUNT)}" placeholder="이메일">` +
         `<input id="cloudPw" type="password" autocomplete="current-password" placeholder="비밀번호"></div>` +
         `<button class="wide-btn" id="cloudIn"${cloud.busy ? ' disabled' : ''}>${cloud.busy ? '로그인하는 중…' : '☁️ 로그인'}</button>` +
@@ -1882,18 +1882,16 @@
     if (pw) pw.addEventListener('keydown', (e) => { if (e.key === 'Enter') cloudSignIn(); });
   }
 
-  /* 잠금 화면·거실·다꾸 아래 안내 문구와 첫 화면 배너를 지금 상태에 맞춰요 */
+  /* 잠금 화면·거실·다꾸 아래 안내 문구를 지금 상태에 맞춰요 */
   function paintCloudChrome() {
     const joined = cloud.state === 'live' || cloud.state === 'connecting' || cloud.state === 'offline';
-    const foot = joined ? '☁️ 클라우드와 이어져 있어요 · 다른 폰에서도 볼 수 있어요' : '일기는 이 폰 안에만 저장돼요 🔒';
+    const foot = joined ? '☁️ 안전하게 자동 백업돼요' : '일기는 이 폰 안에만 저장돼요 🔒';
     const hf = $('#homeFoot');
     if (hf) hf.textContent = foot;
     const df = $('#decoFoot');
     if (df) df.textContent = '하윤이의 비밀 일기 · ' + foot;
     const ln = $('#lockNote');
-    if (ln) ln.textContent = joined ? '일기는 이 폰과 우리 가족 클라우드에만 저장돼요 🔒' : '일기는 이 폰 안에만 저장돼요 🔒';
-    const hb = $('#homeCloud');
-    if (hb) hb.hidden = joined;
+    if (ln) ln.textContent = joined ? '☁️ 안전하게 자동 백업돼요' : '일기는 이 폰 안에만 저장돼요 🔒';
   }
 
   function refreshAfterCloudSync(touched) {
@@ -1960,11 +1958,6 @@
     });
     $('#homeMonthGo').addEventListener('click', () => {
       openTab('notes');
-    });
-    $('#homeCloud').addEventListener('click', () => {
-      openTab('decorate');
-      const card = $('#cloudCard');
-      if (card) setTimeout(() => card.scrollIntoView({ block: 'start', behavior: 'smooth' }), 80);
     });
 
     /* 카드 보기 ↔ 공책 보기 ↔ 간단 목록 */
