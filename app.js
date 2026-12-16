@@ -984,7 +984,7 @@
   /* ── 공책 모아보기 ────────────────────────────
      일기 제목 · 감정 · 속지 · 스티커 · 사진 · 본문 전체를
      공책 페이지처럼 위아래로 이어 붙여 한 번에 쭉 읽어요 */
-  let nbMode = 'card';
+  let nbMode = 'book';
 
   function applyNotesMode() {
     const cv = $('#cardView');
@@ -1960,10 +1960,10 @@
       openTab('notes');
     });
 
-    /* 카드 보기 ↔ 공책 보기 ↔ 간단 목록 */
+    /* 공책 보기 ↔ 카드 보기 ↔ 간단 목록 */
     $$('.nb-toggle button').forEach((b) =>
       b.addEventListener('click', () => {
-        nbMode = b.dataset.nb || 'card';
+        nbMode = b.dataset.nb || 'book';
         applyNotesMode();
         if (nbMode === 'book') renderBook();
         else if (nbMode === 'card') renderCardView();
