@@ -2,7 +2,7 @@
    · 앱 코드(index·css·js)는 네트워크 우선 → 폰에서 두 번 새로고침하지 않아도 새 버전이 바로 떠요.
    · 그림·아이콘은 캐시 우선 → 데이터를 아끼고 빨리 열려요.
    · 인터넷이 없으면 마지막으로 받아 둔 화면을 그대로 보여 줘요. */
-const CACHE = 'hayoon-diary-v8';
+const CACHE = 'hayoon-diary-v9';
 const SHELL = [
   './',
   './index.html',

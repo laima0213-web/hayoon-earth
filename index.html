@@ -11,8 +11,8 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<link rel="stylesheet" href="fonts.css?v=8">
-<link rel="stylesheet" href="styles.css?v=8">
+<link rel="stylesheet" href="fonts.css?v=9">
+<link rel="stylesheet" href="styles.css?v=9">
 </head>
 <body>
 
@@ -49,7 +49,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5.5h9.2A1.8 1.8 0 0 1 21 7.3v9.4a1.8 1.8 0 0 1-1.8 1.8H10L3.2 12z"/><path d="M12.4 9.6l4.8 4.8M17.2 9.6l-4.8 4.8"/></svg>
       </button>
     </div>
-    <p class="lock-note">일기는 이 폰 안에만 저장돼요 🔒</p>
+    <p class="lock-note" id="lockNote">일기는 이 폰 안에만 저장돼요 🔒</p>
   </div>
 </section>
 
@@ -85,7 +85,13 @@
         <button class="hm-go" id="homeMonthGo">달력 ›</button>
       </div>
 
-      <p class="home-foot">일기는 이 폰 안에만 저장돼요 🔒</p>
+      <button class="home-cloud" id="homeCloud" hidden>
+        <span class="hc-ic" aria-hidden="true">☁️</span>
+        <span class="hc-tx"><b>엄마 폰에서도 같이 보기</b><i>한 번만 로그인하면 저절로 맞춰져요</i></span>
+        <span class="hc-go">›</span>
+      </button>
+
+      <p class="home-foot" id="homeFoot">일기는 이 폰 안에만 저장돼요 🔒</p>
     </div>
 
     <nav class="tabbar home-tabs">
@@ -177,6 +183,11 @@
       <!-- 다꾸 & 글꼴 -->
       <div class="tabpane" id="pane-decorate" hidden>
         <div class="deco-scroll">
+          <section class="card cloud-card" id="cloudCard">
+            <h3 class="card-title">☁️ 클라우드 동기화</h3>
+            <div id="cloudBody"></div>
+          </section>
+
           <section class="card">
             <h3 class="card-title">✏️ 손글씨 10종</h3>
             <p class="card-sub">마음에 드는 글씨를 누르면 새 일기부터 이 글씨로 써져요</p>
@@ -227,7 +238,7 @@
             <button class="wide-btn ghost" id="openSoon">준비 중인 공간 구경하기 →</button>
           </section>
 
-          <p class="deco-foot">하윤이의 비밀 일기 · 이 폰에만 저장돼요 🔒</p>
+          <p class="deco-foot" id="decoFoot">하윤이의 비밀 일기 · 이 폰에만 저장돼요 🔒</p>
         </div>
       </div>
     </div>
@@ -282,10 +293,10 @@
 </div>
 <div class="toast" id="toast" hidden></div>
 
-<script src="moods.js?v=8"></script>
-<script src="papers.js?v=8"></script>
-<script src="stickers.js?v=8"></script>
-<script src="room.js?v=8"></script>
-<script src="app.js?v=8"></script>
+<script src="moods.js?v=9"></script>
+<script src="papers.js?v=9"></script>
+<script src="stickers.js?v=9"></script>
+<script src="room.js?v=9"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>
