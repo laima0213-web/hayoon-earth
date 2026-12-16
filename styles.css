@@ -149,11 +149,11 @@ ul{margin:0;padding:0;list-style:none}
 .paper-scroll{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;position:relative;background:#f3f1e6}
 .paper{position:relative;min-height:100%;overflow:hidden}
 .paper-inner{position:relative;display:flex;flex-direction:column;padding:16px 18px 30px;min-height:100%;z-index:1}
-.mood-chip{align-self:flex-start;display:inline-flex;align-items:center;gap:5px;padding:3px 10px 3px 4px;border-radius:999px;background:rgba(255,255,255,.72);box-shadow:var(--shadow-s);margin-bottom:6px}
-.mood-chip{gap:2px;padding:3px 9px 3px 5px}
-.mood-chip .mc-i{display:block;width:22px;height:22px;line-height:0}
-.mood-chip .mc-i svg{width:100%;height:100%;display:block}
-.mood-chip.multi .mc-i{width:19px;height:19px}
+.mood-chip{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;max-width:100%;padding:2px 0;border:none;border-radius:0;background:transparent;box-shadow:none;margin-bottom:7px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mood-chip.empty{gap:2px;padding:5px 12px 5px 6px;border-radius:999px;background:rgba(255,255,255,.72);box-shadow:var(--shadow-s)}
+.mood-chip .mc-i,.mood-chip.multi .mc-i{display:block;width:46px;height:46px;line-height:0;flex:0 0 auto}
+.mood-chip .mc-i svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 3px rgba(70,55,45,.12))}
+.mood-chip.multi{gap:6px;padding:2px 0}
 .paper-title{width:100%;background:none;border:0;outline:none;font-family:var(--diary-font);font-size:23px;line-height:1.4;color:inherit;padding:2px 0 4px}
 .paper-title::placeholder{color:currentColor;opacity:.34}
 .paper-text{
@@ -249,9 +249,9 @@ ul{margin:0;padding:0;list-style:none}
 .bk-date{font-family:var(--ui);font-size:11.5px;font-weight:700;color:var(--ink-2);letter-spacing:-.2px}
 .bk-date.sun{color:#d97a6c}
 .bk-date.sat{color:#7f93b8}
-.bk-mood{margin-left:auto;display:flex;align-items:center;gap:2px}
-.bk-mood i{width:22px;height:22px;display:block}
-.bk-mood svg{width:100%;height:100%}
+.bk-mood{margin-left:auto;display:flex;align-items:center;gap:4px;flex:0 0 auto}
+.bk-mood i{width:28px;height:28px;display:block;flex:0 0 auto}
+.bk-mood svg{width:100%;height:100%;display:block;filter:drop-shadow(0 1.5px 2px rgba(70,55,45,.12))}
 .bk-title{position:relative;font-size:18px;line-height:1.4;margin:2px 0 6px;letter-spacing:-.3px;overflow-wrap:anywhere}
 .bk-text{position:relative;font-size:14.5px;line-height:1.95;white-space:pre-wrap;overflow-wrap:anywhere}
 .bk-empty{position:relative;font-size:12px;color:var(--ink-3)}

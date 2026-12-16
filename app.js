@@ -1551,6 +1551,7 @@
     });
 
     $$('.tool[data-sheet]').forEach((b) => b.addEventListener('click', () => openSheet(b.dataset.sheet)));
+    $('#moodChip').addEventListener('click', () => openSheet('mood'));
     $('#sheetClose').addEventListener('click', closeSheet);
     $('#sheetBack').addEventListener('click', closeSheet);
 
